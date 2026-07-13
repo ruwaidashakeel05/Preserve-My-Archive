@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ memory.place_name }}{% endblock %}
+
+{% block content %}
+<section class="detail">
+  <a class="back-link" href="{{ url_for('index') }}">&larr; Back to the archive</a>
+
+  <div class="detail-grid">
+    <div class="detail-media">
+      {% if memory.image_filename %}
+        {% if memory.image_filename.startswith('http') %}
+          <img src="{{ memory.image_filename }}" alt="{{ memory.place_name }}">
+        {% else %}
+          <img src="{{ url_for('static', filename='uploads/' + memory.image_filename) }}" alt="{{ memory.place_name }}">
+        {% endif %}
+      {% else %}
+        <div class="card-media-empty large">No image submitted</div>
+      {% endif %}
+    </div>
+
+    <div class="detail-body">
+      <span class="catalog-no standalone">No. {{ '%03d'|format(memory.id) }}</span>
+      <h1>{{ memory.place_name }}</h1>
+      {% if memory.location %}<p class="detail-location">{{ memory.location }}</p>{% endif %}
+      {% if memory.memory_date %}<p class="detail-date">{{ memory.memory_date }}</p>{% endif %}
+      <p class="detail-note">{{ memory.note }}</p>
+
+      <form class="delete-form" method="post" action="{{ url_for('delete', memory_id=memory.id) }}" onsubmit="return confirm('Remove this memory from the archive? This cannot be undone.');">
+        <button type="submit" class="btn-delete">Remove from archive</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

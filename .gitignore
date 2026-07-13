@@ -1,0 +1,4 @@
+﻿archive.db
+__pycache__/
+static/uploads/
+*.pyc

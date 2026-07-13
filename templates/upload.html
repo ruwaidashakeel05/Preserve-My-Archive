@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Add a memory{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <p class="hero-eyebrow">New entry</p>
+  <h1>Send us a place worth remembering.</h1>
+  <p class="hero-sub">A phone photo is enough. What matters is the name of the place and why it deserved to be kept.</p>
+
+  <form class="memory-form" method="post" enctype="multipart/form-data">
+    <label for="place_name">Place name</label>
+    <input type="text" id="place_name" name="place_name" placeholder="Grandmother's courtyard" required>
+
+    <label for="location">Location <span class="optional">(optional)</span></label>
+    <input type="text" id="location" name="location" placeholder="Lahore, Pakistan">
+
+    <label for="memory_date">Date <span class="optional">(optional)</span></label>
+    <input type="text" id="memory_date" name="memory_date" placeholder="Summer 2019">
+
+    <label for="note">Memory note</label>
+    <textarea id="note" name="note" rows="5" placeholder="Why does this place matter? What would someone need to know to feel it?" required></textarea>
+
+    <label for="image">Photo <span class="optional">(optional)</span></label>
+    <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/gif, image/webp">
+
+    <button type="submit" class="btn-submit">Save to the archive</button>
+  </form>
+</section>
+{% endblock %}
