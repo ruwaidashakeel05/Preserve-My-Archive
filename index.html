@@ -21,7 +21,7 @@
         {% if memory.image_filename.startswith('http') %}
           <img src="{{ memory.image_filename }}" alt="{{ memory.place_name }}">
         {% else %}
-          <img src="{{ url_for('static', filename='uploads/' + memory.image_filename) }}" alt="{{ memory.place_name }}">
+          <img src="./static/uploads/{{ memory.image_filename }}" alt="{{ memory.place_name }}">
         {% endif %}
       {% else %}
         <div class="card-media-empty">No image</div>
