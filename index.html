@@ -1,46 +1,39 @@
-{% extends "base.html" %}
-{% block title %}Memory Archive{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./index.html">
+      <span class="wordmark-line">preserve</span><span class="wordmark-line wordmark-accent">my archive</span>
+    </a>
+    <form class="search-form" action="./index.html" method="get">
+      <input id="searchInput" type="text" name="q" placeholder="Search a place…">
+      <button type="submit">Search</button>
+    </form>
+    <a class="btn-upload" href="./upload.html">+ Add a memory</a>
+  </header>
 
-{% block content %}
-<section class="hero">
-  <p class="hero-eyebrow">Catalog of {{ memories|length }} entr{{ 'y' if memories|length == 1 else 'ies' }}</p>
-  <h1>Places we're trying to keep.</h1>
-  <p class="hero-sub">A photo, a name, and the reason it mattered &mdash; before the room is repainted, the lot is redeveloped, or the season changes the path for good.</p>
-</section>
+  <main>
+    <section class="hero">
+      <p class="hero-eyebrow">Catalog of 3 entries</p>
+      <h1>Places we're trying to keep.</h1>
+      <p class="hero-sub">A photo, a name, and the reason it mattered — before the room is repainted, the lot is redeveloped, or the season changes the path for good.</p>
+    </section>
 
-{% if query %}
-  <p class="filter-note">Showing results for &ldquo;{{ query }}&rdquo; &middot; <a href="{{ url_for('index') }}">clear</a></p>
-{% endif %}
+    <div id="feed"></div>
+  </main>
 
-{% if memories %}
-<div class="feed">
-  {% for memory in memories %}
-  <a class="card" href="{{ url_for('detail', memory_id=memory.id) }}">
-    <div class="card-media">
-      {% if memory.image_filename %}
-        {% if memory.image_filename.startswith('http') %}
-          <img src="{{ memory.image_filename }}" alt="{{ memory.place_name }}">
-        {% else %}
-          <img src="./static/uploads/{{ memory.image_filename }}" alt="{{ memory.place_name }}">
-        {% endif %}
-      {% else %}
-        <div class="card-media-empty">No image</div>
-      {% endif %}
-      <span class="catalog-no">No. {{ '%03d'|format(memory.id) }}</span>
-    </div>
-    <div class="card-body">
-      <h2>{{ memory.place_name }}</h2>
-      {% if memory.location %}<p class="card-location">{{ memory.location }}</p>{% endif %}
-      <p class="card-note">{{ memory.note[:110] }}{% if memory.note|length > 110 %}&hellip;{% endif %}</p>
-      {% if memory.memory_date %}<p class="card-date">{{ memory.memory_date }}</p>{% endif %}
-    </div>
-  </a>
-  {% endfor %}
-</div>
-{% else %}
-<div class="empty-state">
-  <p>Nothing archived yet{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}.</p>
-  <a class="btn-upload" href="{{ url_for('upload') }}">Add the first memory</a>
-</div>
-{% endif %}
-{% endblock %}
+  <footer class="site-footer">
+    <p>A small, human record of places worth walking back into.</p>
+  </footer>
+
+  <script src="./static/js/app.js"></script>
+</body>
+</html>
