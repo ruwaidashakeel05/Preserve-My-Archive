@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Memory Archive{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="hero-eyebrow">Catalog of {{ memories|length }} entr{{ 'y' if memories|length == 1 else 'ies' }}</p>
+  <h1>Places we're trying to keep.</h1>
+  <p class="hero-sub">A photo, a name, and the reason it mattered &mdash; before the room is repainted, the lot is redeveloped, or the season changes the path for good.</p>
+</section>
+
+{% if query %}
+  <p class="filter-note">Showing results for &ldquo;{{ query }}&rdquo; &middot; <a href="{{ url_for('index') }}">clear</a></p>
+{% endif %}
+
+{% if memories %}
+<div class="feed">
+  {% for item in memories %}
+  <a class="card" href="{{ url_for('detail', memory_id=item.memory.id) }}">
+    <div class="card-media">
+      {% if item.image_url %}
+        <img src="{{ item.image_url }}" alt="{{ item.memory.place_name }}">
+      {% else %}
+        <div class="card-media-empty">No image</div>
+      {% endif %}
+      <span class="catalog-no">No. {{ '%03d'|format(item.memory.id) }}</span>
+    </div>
+    <div class="card-body">
+      <h2>{{ item.memory.place_name }}</h2>
+      {% if item.memory.location %}<p class="card-location">{{ item.memory.location }}</p>{% endif %}
+      <p class="card-note">{{ item.memory.note[:110] }}{% if item.memory.note|length > 110 %}&hellip;{% endif %}</p>
+      {% if item.memory.memory_date %}<p class="card-date">{{ item.memory.memory_date }}</p>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Nothing archived yet{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}.</p>
+  <a class="btn-upload" href="{{ url_for('upload') }}">Add the first memory</a>
+</div>
+{% endif %}
+{% endblock %}

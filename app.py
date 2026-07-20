@@ -2,7 +2,7 @@ import os
 from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
-from jinja2 import ChoiceLoader, FileSystemLoader
+from urllib.parse import urlparse
 from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -10,14 +10,7 @@ UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 
 app = Flask(__name__)
-app.jinja_loader = ChoiceLoader([
-    FileSystemLoader(os.path.join(BASE_DIR, "templates")),
-    FileSystemLoader(BASE_DIR),
-])
-app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
-    "DATABASE_URL",
-    f"sqlite:///{os.path.join(BASE_DIR, 'archive.db')}"
-)
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{os.path.join(BASE_DIR, 'archive.db')}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB
@@ -33,12 +26,24 @@ class Memory(db.Model):
     note = db.Column(db.Text, nullable=False)
     memory_date = db.Column(db.String(20))
     image_filename = db.Column(db.String(200))
+    visibility = db.Column(db.String(20), default="public")
     created_at = db.Column(db.DateTime, server_default=db.func.now())
 
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+def build_image_url(image_source):
+    if not image_source:
+        return None
+    parsed = urlparse(image_source)
+    if parsed.scheme and parsed.netloc:
+        return image_source
+    return f"/static/uploads/{image_source}"
+
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 with app.app_context():
     db.create_all()
@@ -53,7 +58,15 @@ def index():
             Memory.place_name.ilike(f"%{query}%")
         )
     memories = memories_query.all()
-    return render_template("index.html", memories=memories, query=query)
+    memories_with_images = []
+    for memory in memories:
+        memories_with_images.append(
+            {
+                "memory": memory,
+                "image_url": build_image_url(memory.image_filename),
+            }
+        )
+    return render_template("index.html", memories=memories_with_images, query=query)
 
 
 @app.route("/upload", methods=["GET", "POST"])
@@ -63,6 +76,7 @@ def upload():
         location = request.form.get("location", "").strip()
         note = request.form.get("note", "").strip()
         memory_date = request.form.get("memory_date", "").strip()
+        visibility = request.form.get("visibility", "public")
         file = request.files.get("image")
 
         if not place_name or not note:
@@ -84,6 +98,7 @@ def upload():
             note=note,
             memory_date=memory_date,
             image_filename=filename,
+            visibility=visibility,
         )
         db.session.add(entry)
         db.session.commit()
@@ -96,7 +111,11 @@ def upload():
 @app.route("/memory/<int:memory_id>")
 def detail(memory_id):
     memory = Memory.query.get_or_404(memory_id)
-    return render_template("detail.html", memory=memory)
+    return render_template(
+        "detail.html",
+        memory=memory,
+        image_url=build_image_url(memory.image_filename),
+    )
 
 
 @app.route("/memory/<int:memory_id>/delete", methods=["POST"])
@@ -113,4 +132,4 @@ def delete(memory_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
+    app.run(debug=True)
